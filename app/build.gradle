@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application' version '8.12.1'
+}
+android {
+    namespace 'com.emago.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.emago.app.nativeapp'
+        minSdk 28
+        targetSdk 36
+        versionCode 6
+        versionName '1.5'
+    }
+}
+
+// Public, client-side configuration shared with the deployed EmaGo browser app.
+def publicConfig = [
+    SUPABASE_URL: "https://pjzrdioununhoqedzghc.supabase.co",
+    SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBqenJkaW91bnVuaG9xZWR6Z2hjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0MTUwMDIsImV4cCI6MjEwOTk5MTAwMn0.2LHc6yWvmM2R117z4dw-5nXxo4hC2cV5Bw62CKje6KU",
+    EMA_API_URL: "https://ema-go-api.onrender.com",
+]
+android {
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        publicConfig.each { name, fallback ->
+            def value = System.getenv(name) ?: fallback
+            buildConfigField 'String', name, groovy.json.JsonOutput.toJson(value)
+        }
+    }
+}
